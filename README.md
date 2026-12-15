@@ -33,15 +33,3 @@ Change `[ ]` to `[x]` to mark a lesson complete.
 - [ ] 21. Deploy the Web App
 - [ ] 22. Understand the App's Limitations
 
-## Study workflow
-
-1. Write a short summary in your own words.
-2. Record the key tradeoffs, time/space complexity, or design decisions.
-3. Add an original example, implementation, diagram, or solution.
-4. Update PROGRESS.md after each study session.
-5. Commit small, focused changes with descriptive messages.
-
-## Content policy
-
-This repository is for personal notes and original work. Do not upload course videos, transcripts, screenshots, problem statements, or other copyrighted NeetCode material.
-
