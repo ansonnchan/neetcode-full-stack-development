@@ -45,3 +45,6 @@ Notes for the [NeetCode Full Stack Development Course](https://neetcode.io/cours
 - [ ] 21. Deploy the Web App
 - [ ] 22. Understand the App's Limitations
 
+## Related Repositories
+
+- **[Project Source Code](https://github.com/ansonnchan/neetcode-youtube-clone):** Implementation of the YouTube clone built throughout this course.
