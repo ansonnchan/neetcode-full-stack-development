@@ -1,6 +1,6 @@
 # NeetCode Full Stack Development
 
-Private study notes and original work for the NeetCode Pro course.
+Notes for the [NeetCode Full Stack Development Course](https://neetcode.io/courses/full-stack-dev/0)
 
 ## Consistency Matters
 
@@ -8,9 +8,8 @@ Private study notes and original work for the NeetCode Pro course.
 
 ## Lesson progress
 
-Change `[ ]` to `[x]` to mark a lesson complete.
-
-- [ ] 01. Demo and Architecture
+**Total Progress: 1/22 ⏳**
+- ✅ 01. Demo and Architecture
 - [ ] 02. Prerequisites
 - [ ] 03. Initialize the Video Processing Service
 - [ ] 04. Process Videos Locally
