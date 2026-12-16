@@ -21,9 +21,9 @@ Notes for the [NeetCode Full Stack Development Course](https://neetcode.io/cours
 
 ## Lesson progress
 
-**Total Progress: 1/22 ⏳**
+**Total Progress: 2/22 ⏳**
 - ✅ 01. Demo and Architecture
-- [ ] 02. Prerequisites
+- ✅  02. Prerequisites
 - [ ] 03. Initialize the Video Processing Service
 - [ ] 04. Process Videos Locally
 - [ ] 05. Containerize the Video Processing Service
