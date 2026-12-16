@@ -9,17 +9,6 @@ The goal is to build a simplified YouTube clone that supports two core user jour
 
 The project focuses on implementing the core functionality rather than recreating all of YouTube or building a production-ready system.
 
-## Learning Objectives
-
-By the end of this lesson, understand how to:
-
-- Identify the main components of a modern full-stack application.
-- Understand how frontend, backend, databases, and cloud services interact.
-- Explain the difference between storing files and storing metadata.
-- Understand asynchronous video processing using message queues.
-- Trace the video upload and watching workflows.
-- Understand how authentication controls access to protected functionality.
-
 ## Key Concepts
 
 - **Client-Server Architecture:** The frontend communicates with backend services through API requests.
