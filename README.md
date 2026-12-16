@@ -6,6 +6,19 @@ Notes for the [NeetCode Full Stack Development Course](https://neetcode.io/cours
 
 ![Bruce Lee consistency quote](https://github.com/Codensity30/Striver-s-A2Z-DSA-Sheet/assets/129579058/d23fb219-4930-4c1a-9e8d-fd18ab902cdc)
 
+## Lesson Objectives
+- Understand the architecture of a modern full-stack application.
+- Build and deploy backend services using Python and cloud infrastructure.
+- Process and convert video files using FFmpeg.
+- Work with Docker to containerize applications.
+- Understand asynchronous processing using Google Cloud Pub/Sub.
+- Build frontend applications using Next.js and React.
+- Implement authentication and user management using Firebase.
+- Store and retrieve application data using Firestore.
+- Integrate frontend and backend services through APIs.
+- Deploy and evaluate a complete full-stack application.
+
+
 ## Lesson progress
 
 **Total Progress: 1/22 ⏳**
