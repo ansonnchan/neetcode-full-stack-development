@@ -36,7 +36,7 @@ app.post("/process-video", (req, res) => {
     ffmpeg(inputFilePath)
         .outputOptions("-vf", "scale=-1:360") // 360p
         .on("end", () => {
-            return res.status(200).send("Video Processng finished successfully.")
+            return res.status(200).send("Video Processing finished successfully.")
         })
         .on("error", (err) => {
             console.log(`An error occured: ${err.message}$`)
