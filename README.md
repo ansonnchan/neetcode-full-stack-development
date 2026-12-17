@@ -21,13 +21,13 @@ Notes for the [NeetCode Full Stack Development Course](https://neetcode.io/cours
 
 ## Lesson progress
 
-**Total Progress: 5/22 ⏳**
+**Total Progress: 6/22 ⏳**
 - ✅ 01. Demo and Architecture
 - ✅  02. Prerequisites
 - ✅ 03. Initialize the Video Processing Service
 - ✅ 04. Process Videos Locally
 - ✅ 05. Containerize the Video Processing Service
-- [ ] 06. Convert Videos Hosted on Google Cloud Storage
+- ✅ 06. Convert Videos Hosted on Google Cloud Storage
 - [ ] 07. Deploy the Video Processing Service
 - [ ] 08. Create a Pub/Sub Topic and Subscription
 - [ ] 09. Create Cloud Storage Buckets
