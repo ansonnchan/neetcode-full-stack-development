@@ -32,7 +32,7 @@ Notes for the [NeetCode Full Stack Development Course](https://neetcode.io/cours
 - ✅ 08. Create a Pub/Sub Topic and Subscription
 - ✅ 09. Create Cloud Storage Buckets
 - ✅ 10. Create the Next.js App
-- [ ] 11. Create the Navbar
+- ✅ 11. Create the Navbar
 - [ ] 12. Add the Firebase SDK and Authentication
 - [ ] 13. Add Sign In with Google
 - [ ] 14. Create Firestore
