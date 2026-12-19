@@ -89,10 +89,17 @@ Navbar (Client Component)
    ```
 
 
-This is what we have now. Clicking Sign-in will create a Google Auth popup. If a user is signed in, a Sign-out button will appear instead.
+This is what we have now. Clicking Sign-in will create a Google Auth popup. 
 
    ![sign in](../assets/lesson-13-sign-in.png)
 
+If a user is signed in, a Sign-out button will appear instead like below.
+
+![sign out](../assets/lesson-13-sign-out.png)
+
+We can tell our authentication works because in Firebase Console, we can actually see our users. In this case, I just signed in and there was no delay between the syncing. This is another good reason for using Firebase services because it's well maintained, scalable and reliable.
+
+![users](../assets/lesson-13-users.png)
 ## Important Details
 
 - **Why `"use client"` matters:** Passing `onClick` handlers or using `useState`/`useEffect` in a Server Component causes a Next.js build/runtime error because event listeners and hooks require client-side JavaScript.
