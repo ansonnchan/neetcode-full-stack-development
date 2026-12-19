@@ -1,87 +1,82 @@
-# 16. Add the Upload Video Function
+# 15. Add the Create User Function
 
 ## Overview
 
-This lesson implements a callable Firebase Cloud Function (`generateUploadUrl`) that authenticates the caller and returns a short-lived, v4 signed Cloud Storage URL so the client can upload a raw video directly to the raw-video bucket without routing large media files through the backend.
+This lesson adds a Firebase Cloud Function (`createUser`) that automatically creates a user profile document in Cloud Firestore whenever a new Firebase Authentication user is created. Backend/API functions for the project are organized in a dedicated `yt-api-service` folder.
 
 ## Key Concepts
 
-- **Callable Cloud Function (`onCall`):** An HTTPS function invoked directly from Firebase client SDKs with automatic auth context (`request.auth`) and structured payload/error handling.
-- **`HttpsError` (`unauthenticated`):** Standard error type thrown when a request lacks valid authentication context.
-- **Signed URLs (v4, `action: "write"`):** Temporary credentials granting a client permission to upload a single object directly to Cloud Storage for a bounded expiration window (15 minutes here).
-- **Concurrency Cap (`maxInstances: 1`):** Limits scaling of the callable function instance count for cost/quota control during development or low-traffic phases.
+- **Serverless Cloud Functions:** Event-driven, stateless functions (similar to AWS Lambda) backed by managed containers that scale up and down automatically.
+- **Auth Trigger (`onCreate`):** Fires asynchronously after Firebase Authentication creates a new user account, receiving the `UserRecord` payload.
+- **Firebase Admin SDK:** Server-side SDK (`firebase-admin/app`, `firebase-admin/firestore`) used inside trusted backends to bypass client-side security rules and write database records.
+- **Cloud Firestore (NoSQL):** A document-oriented NoSQL database—not a relational SQL table.
+  - **Collection:** A container of documents (closer to a *folder* or *namespace* than a SQL column).
+  - **Document:** A JSON-like record keyed by ID (closer to a *row/record* than a column).
+  - **`.set(data)`:** Creates the document if it does not exist, or overwrites it if it already exists.
 
 ## Architecture & Workflow
 
 ```text
-Client App
-  |
-  +--> 1. onCall("generateUploadUrl", { fileExtension })
-  |          |
-  |          v
-  |     Cloud Function: generateUploadUrl
-  |       - Verify request.auth (else HttpsError "unauthenticated")
-  |       - Build filename: <uid>-<Date.now()>.<fileExtension>
-  |       - bucket.file(filename).getSignedUrl({ version: "v4", action: "write", expires: +15m })
-  |       - Return { url, filename }
-  |
-  +--> 2. HTTP PUT/upload directly to Cloud Storage (rawVideoBucketName/filename)
+Firebase Authentication (New User Created)
+        |
+        v  auth.user().onCreate
+yt-api-service (Cloud Function: createUser)
+        |
+        +--> Extract { uid, email, photoURL }
+        +--> Firestore: users/{uid}.set(userInfo)
+        +--> Log creation via logger.info()
 ```
 
 ## Implementation
 
-1. **Enforce authentication**
-   - Reject unauthenticated callers early with `HttpsError("unauthenticated", ...)`.
+1. **Organize backend functions**
+   - Keep CRUD and background functions isolated in `yt-api-service`.
 
-2. **Build a user-scoped filename**
-   - Read `auth.uid` and `request.data.fileExtension` to form `${auth.uid}-${Date.now()}.${data.fileExtension}`.  
+2. **Initialize Admin SDK and Firestore**
+   - Call `initializeApp()` once per function instance and instantiate `new Firestore()`.
 
-3. **Generate and return the signed URL** 
-  - Request a v4 `write` signed URL expiring in 15 minutes from `rawVideoBucketName`, returning `{ url, filename }`.  
-  
-  ```ts 
-  export const generateUploadUrl = onCall({ maxInstances: 1 }, async (request) => { 
-    
-    // Check authentication before accessing the caller's UID. 
-    
-    if (!request.auth) { 
-      throw new HttpsError( "unauthenticated", "The function must be called while authenticated.", 
+3. **Define the `createUser` trigger**
+   - Extract `uid`, `email`, and `photoURL` from the auth event user.
+   - Write the profile to `users/{user.uid}` and log the result.
 
-      ); }  
-    
-    const auth = request.auth; 
-    const data = request.data; 
-    const bucket = storage.bucket(rawVideoBucketName);  
-    
-    // The client provides the file extension in the callable request data. // Timestamp-based names are unlikely to collide for a given user. 
-    const filename = `${auth.uid}-${Date.now()}.${data.fileExtension}`;
+   ```ts
+   import * as logger from "firebase-functions/logger";
+   import * as functions from "firebase-functions/v1";
+   import { initializeApp } from "firebase-admin/app";
+   import { Firestore } from "firebase-admin/firestore";
 
-     // Generate a v4 signed URL for this specific file.
-     const [url] = await bucket.file(filename).getSignedUrl({
-       version: "v4",
-       action: "write",
-       expires: Date.now() + 15 * 60 * 1000, // 15 minutes
-     });
+   initializeApp();
+   const db = new Firestore();
 
-     return { url, filename };
+   export const createUser = functions.auth.user().onCreate(async (user) => {
+     const userInfo = {
+       uid: user.uid,
+       email: user.email,
+       photoURL: user.photoURL,
+     };
+
+     await db.collection("users").doc(user.uid).set(userInfo);
+
+     logger.info(`User created: ${JSON.stringify(userInfo)}`);
    });
    ```
 
+   You don't know this but IT WAS SO ANNOYING trying to conform to Google's super strict linter. But whatever, looks pretty.
+
 ## Important Details
 
-- **Bucket target:** Uses `rawVideoBucketName` (separate from any transcoded/processed output bucket).
-- **Expiration window:** `Date.now() + 15 * 60 * 1000` (15 minutes) limits exposure if a signed URL is leaked.
-- **Input validation note:** `data.fileExtension` is currently trusted directly; in production you should validate/allowlist extensions and enforce content-type/size constraints.
-- **Instance cap:** `maxInstances: 1` can bottleneck bursts; raise it once load/quota requirements are verified.
+-  Firebase/Firestore is NoSQL under the hood. A **collection** is a group of documents (not a SQL column), and a **document** is the record (analogous to a row/object).
+- **SDK generation note:** The snippet uses `firebase-functions/v1` (`functions.auth.user().onCreate`), which is still supported for v1 triggers; newer Firebase Functions projects also have v2 equivalents where applicable.
+- **Idempotency / overwrites:** `doc(user.uid).set(userInfo)` creates the document if missing, or overwrites existing fields if re-triggered.
+- **Screenshots:** Omitted due to confidentiality.
 
 ## Key Takeaways
 
-- Direct-to-bucket uploads via signed URLs keep video bandwidth off Cloud Functions.
-- Checking `request.auth` first prevents anonymous bucket writes.
-- Returning `filename` alongside `url` lets the client track or reference the uploaded object afterward.
+- Auth `onCreate` triggers decouple profile provisioning from frontend sign-in flows.
+- Firestore is NoSQL: collections hold documents, and `.set()` upserts at `users/{uid}`.
+- Keeping functions in `yt-api-service` separates backend logic from the frontend app.
 
 ## Related Concepts
 
-- **Direct-to-Storage Uploads / CORS:** Browser uploads to signed URLs require matching CORS rules on the target Cloud Storage bucket.
-- **Event-Driven Transcoding Pipelines:** Object finalization in `rawVideoBucketName` typically triggers downstream processing (e.g., Pub/Sub, Cloud Run, or Storage triggers).
-
+- **Idempotency & Retries:** Background triggers can retry on transient failures, so profile writes should stay safe to replay.
+- **Firestore Security Rules:** Protect `users/{uid}` reads/writes on the client side even though Admin SDK writes bypass them.
