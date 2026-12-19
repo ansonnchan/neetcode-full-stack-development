@@ -34,7 +34,7 @@ Notes for the [NeetCode Full Stack Development Course](https://neetcode.io/cours
 - ✅ 10. Create the Next.js App
 - ✅ 11. Create the Navbar
 - ✅  12. Add the Firebase SDK and Authentication
-- [ ] 13. Add Sign In with Google
+- ✅ 13. Add Sign In with Google
 - [ ] 14. Create Firestore
 - [ ] 15. Add the Create User Function
 - [ ] 16. Add the Upload Video Function
