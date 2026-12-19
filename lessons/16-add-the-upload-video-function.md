@@ -2,89 +2,86 @@
 
 ## Overview
 
-Briefly describe what the lesson covers and what will be built or accomplished.
-
-## Learning Objectives
-
-By the end of this lesson, understand how to:
-
-- 
-- 
-- 
-export const generateUploadUrl = onCall({maxInstances: 1}, async (request) => {
-  // Check authentication before accessing the caller's UID.
-  if (!request.auth) {
-    throw new HttpsError(
-      "unauthenticated",
-      "The function must be called while authenticated.",
-    );
-  }
-
-  const auth = request.auth;
-  const data = request.data;
-  const bucket = storage.bucket(rawVideoBucketName);
-
-  // The client provides the file extension in the callable request data.
-  // Timestamp-based names are unlikely to collide for a given user.
-  const filename = `${auth.uid}-${Date.now()}.${data.fileExtension}`;
-
-  // Generate a v4 signed URL for this specific file.
-  const [url] = await bucket.file(filename).getSignedUrl({
-    version: "v4",
-    action: "write",
-    expires: Date.now() + 15 * 60 * 1000, // 15 minutes
-  });
-
-  return {url, filename};
-});
-
+This lesson implements a callable Firebase Cloud Function (`generateUploadUrl`) that authenticates the caller and returns a short-lived, v4 signed Cloud Storage URL so the client can upload a raw video directly to the raw-video bucket without routing large media files through the backend.
 
 ## Key Concepts
 
-Important technologies, tools, and concepts introduced.
-
-- **Concept 1:** Explanation.
-- **Concept 2:** Explanation.
-- **Concept 3:** Explanation.
+- **Callable Cloud Function (`onCall`):** An HTTPS function invoked directly from Firebase client SDKs with automatic auth context (`request.auth`) and structured payload/error handling.
+- **`HttpsError` (`unauthenticated`):** Standard error type thrown when a request lacks valid authentication context.
+- **Signed URLs (v4, `action: "write"`):** Temporary credentials granting a client permission to upload a single object directly to Cloud Storage for a bounded expiration window (15 minutes here).
+- **Concurrency Cap (`maxInstances: 1`):** Limits scaling of the callable function instance count for cost/quota control during development or low-traffic phases.
 
 ## Architecture & Workflow
 
-Explain how the components introduced in this lesson fit into the overall application.
-
-Include architecture diagrams or workflow diagrams where useful.
+```text
+Client App
+  |
+  +--> 1. onCall("generateUploadUrl", { fileExtension })
+  |          |
+  |          v
+  |     Cloud Function: generateUploadUrl
+  |       - Verify request.auth (else HttpsError "unauthenticated")
+  |       - Build filename: <uid>-<Date.now()>.<fileExtension>
+  |       - bucket.file(filename).getSignedUrl({ version: "v4", action: "write", expires: +15m })
+  |       - Return { url, filename }
+  |
+  +--> 2. HTTP PUT/upload directly to Cloud Storage (rawVideoBucketName/filename)
+```
 
 ## Implementation
 
-Summarize the implementation steps and important technical details.
+1. **Enforce authentication**
+   - Reject unauthenticated callers early with `HttpsError("unauthenticated", ...)`.
 
-1. 
-2. 
-3. 
+2. **Build a user-scoped filename**
+   - Read `auth.uid` and `request.data.fileExtension` to form `${auth.uid}-${Date.now()}.${data.fileExtension}`.  
+
+3. **Generate and return the signed URL** 
+  - Request a v4 `write` signed URL expiring in 15 minutes from `rawVideoBucketName`, returning `{ url, filename }`.  
+  
+  ```ts 
+  export const generateUploadUrl = onCall({ maxInstances: 1 }, async (request) => { 
+    
+    // Check authentication before accessing the caller's UID. 
+    
+    if (!request.auth) { 
+      throw new HttpsError( "unauthenticated", "The function must be called while authenticated.", 
+
+      ); }  
+    
+    const auth = request.auth; 
+    const data = request.data; 
+    const bucket = storage.bucket(rawVideoBucketName);  
+    
+    // The client provides the file extension in the callable request data. // Timestamp-based names are unlikely to collide for a given user. 
+    const filename = `${auth.uid}-${Date.now()}.${data.fileExtension}`;
+
+     // Generate a v4 signed URL for this specific file.
+     const [url] = await bucket.file(filename).getSignedUrl({
+       version: "v4",
+       action: "write",
+       expires: Date.now() + 15 * 60 * 1000, // 15 minutes
+     });
+
+     return { url, filename };
+   });
+   ```
 
 ## Important Details
 
-Capture anything worth remembering, such as:
-
-- Important configurations and environment variables.
-- Dependencies and packages.
-- API endpoints and request/response formats.
-- Commands and development workflows.
-- Important implementation decisions.
+- **Bucket target:** Uses `rawVideoBucketName` (separate from any transcoded/processed output bucket).
+- **Expiration window:** `Date.now() + 15 * 60 * 1000` (15 minutes) limits exposure if a signed URL is leaked.
+- **Input validation note:** `data.fileExtension` is currently trusted directly; in production you should validate/allowlist extensions and enforce content-type/size constraints.
+- **Instance cap:** `maxInstances: 1` can bottleneck bursts; raise it once load/quota requirements are verified.
 
 ## Key Takeaways
 
-- 
-- 
-- 
+- Direct-to-bucket uploads via signed URLs keep video bandwidth off Cloud Functions.
+- Checking `request.auth` first prevents anonymous bucket writes.
+- Returning `filename` alongside `url` lets the client track or reference the uploaded object afterward.
 
 ## Related Concepts
 
-- **Concept:** Relationship or connection.
+- **Direct-to-Storage Uploads / CORS:** Browser uploads to signed URLs require matching CORS rules on the target Cloud Storage bucket.
+- **Event-Driven Transcoding Pipelines:** Object finalization in `rawVideoBucketName` typically triggers downstream processing (e.g., Pub/Sub, Cloud Run, or Storage triggers).
 
-## Review
-
-- [ ] Can I explain what was implemented?
-- [ ] Do I understand how the relevant components work?
-- [ ] Can I reproduce the implementation independently?
-- [ ] Can I explain how this fits into the overall application?
-- [ ] Can I troubleshoot common issues?
