@@ -21,7 +21,7 @@ Notes for the [NeetCode Full Stack Development Course](https://neetcode.io/cours
 
 ## Lesson progress
 
-**Total Progress: 13 /22 ⏳**
+**Total Progress: 14 /22 ⏳**
 - ✅ 01. Demo and Architecture
 - ✅ 02. Prerequisites
 - ✅ 03. Initialize the Video Processing Service
@@ -35,7 +35,7 @@ Notes for the [NeetCode Full Stack Development Course](https://neetcode.io/cours
 - ✅ 11. Create the Navbar
 - ✅  12. Add the Firebase SDK and Authentication
 - ✅ 13. Add Sign In with Google
-- [ ] 14. Create Firestore
+- ✅ 14. Create Firestore
 - [ ] 15. Add the Create User Function
 - [ ] 16. Add the Upload Video Function
 - [ ] 17. Add Video Upload to the Web App
