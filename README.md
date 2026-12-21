@@ -25,7 +25,7 @@ https://github.com/user-attachments/assets/c2b704d7-085c-4657-87bd-1374efb9da12
 
 ## Lesson progress
 
-**Total Progress: 22 /22 ✅ **
+**Total Progress: 22 /22 ✅**
 - ✅ 01. Demo and Architecture
 - ✅ 02. Prerequisites
 - ✅ 03. Initialize the Video Processing Service
